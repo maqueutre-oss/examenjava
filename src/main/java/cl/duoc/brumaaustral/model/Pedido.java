@@ -1,45 +1,33 @@
 package cl.duoc.brumaaustral.model;
 
-import cl.duoc.brumaaustral.exception.ValidacionException;
 import cl.duoc.brumaaustral.util.Validador;
 
 import java.util.Objects;
 import java.util.regex.Pattern;
 
-/**
- * Elemento principal del negocio (C1): pedido de café.
- * Es abstracta porque no existe un "pedido genérico": siempre es de grano,
- * molido o cápsulas. Contiene los datos comunes a los tres tipos.
- */
 public abstract class Pedido implements Etiquetable {
 
-    /** Formato del código (C5): CAF- seguido de 4 dígitos. */
     public static final Pattern FORMATO_CODIGO = Pattern.compile("^CAF-\\d{4}$");
     public static final int VARIEDAD_MIN = 3;
     public static final int VARIEDAD_MAX = 60;
     public static final int INTENSIDAD_MIN = 1;
     public static final int INTENSIDAD_MAX = 10;
 
-    /** El código es final: no puede modificarse una vez registrado. */
     private final String codigo;
     private String variedad;
-    private Origen origen;
+    private String origen;
     private int intensidad;
-    private EstadoPedido estado;
+    private String estado;
     private Cliente cliente;
 
-    /** Constructor para un pedido nuevo: siempre parte en estado Recibido (C6). */
-    protected Pedido(String codigo, String variedad, Origen origen, int intensidad, Cliente cliente)
-            throws ValidacionException {
-        this(codigo, variedad, origen, intensidad, EstadoPedido.RECIBIDO, cliente);
+    protected Pedido(String codigo, String variedad, String origen, int intensidad, Cliente cliente) {
+        this(codigo, variedad, origen, intensidad, CatalogoCafe.ESTADO_RECIBIDO, cliente);
     }
 
-    /** Constructor sobrecargado con estado, para pedidos leídos de la BD o editados. */
-    protected Pedido(String codigo, String variedad, Origen origen, int intensidad, EstadoPedido estado, Cliente cliente)
-            throws ValidacionException {
-        String codigoNormalizado = Validador.validarTexto(codigo, "código").toUpperCase();
-        this.codigo = Validador.validarFormato(codigoNormalizado, FORMATO_CODIGO, "código",
-                "CAF- seguido de 4 dígitos, por ejemplo CAF-1001");
+    protected Pedido(String codigo, String variedad, String origen, int intensidad, String estado, Cliente cliente) {
+        String codigoNormalizado = Validador.validarTexto(codigo, "codigo").toUpperCase();
+        this.codigo = Validador.validarFormato(codigoNormalizado, FORMATO_CODIGO, "codigo",
+                "CAF- seguido de 4 digitos, por ejemplo CAF-1001");
         setVariedad(variedad);
         setOrigen(origen);
         setIntensidad(intensidad);
@@ -47,18 +35,15 @@ public abstract class Pedido implements Etiquetable {
         setCliente(cliente);
     }
 
-    /** Valor calculado (C2): cada tipo de pedido lo calcula con su propia regla. */
     public abstract int calcularPrecioTotal();
 
-    public abstract TipoPedido getTipo();
+    public abstract String getTipo();
 
-    /** Resumen de los datos propios del tipo, para mostrar en la tabla. */
     public abstract String getDetalle();
 
-    /** Parte común de la etiqueta; cada subclase agrega sus datos propios. */
     protected String encabezadoEtiqueta() {
         return String.format("%s | %s | %s (%s) | Intensidad %d/10",
-                codigo, getTipo().getNombre().toUpperCase(), variedad, origen, intensidad);
+                codigo, getTipo().toUpperCase(), variedad, origen, intensidad);
     }
 
     public String getCodigo() {
@@ -69,39 +54,39 @@ public abstract class Pedido implements Etiquetable {
         return variedad;
     }
 
-    public void setVariedad(String variedad) throws ValidacionException {
+    public void setVariedad(String variedad) {
         this.variedad = Validador.validarTexto(variedad, "nombre de variedad", VARIEDAD_MIN, VARIEDAD_MAX);
     }
 
-    public Origen getOrigen() {
+    public String getOrigen() {
         return origen;
     }
 
-    public void setOrigen(Origen origen) throws ValidacionException {
-        this.origen = Validador.validarSeleccion(origen, "origen");
+    public void setOrigen(String origen) {
+        this.origen = Validador.validarOpcion(origen, CatalogoCafe.ORIGENES, "origen");
     }
 
     public int getIntensidad() {
         return intensidad;
     }
 
-    public void setIntensidad(int intensidad) throws ValidacionException {
+    public void setIntensidad(int intensidad) {
         this.intensidad = Validador.validarRango(intensidad, INTENSIDAD_MIN, INTENSIDAD_MAX, "intensidad");
     }
 
-    public EstadoPedido getEstado() {
+    public String getEstado() {
         return estado;
     }
 
-    public void setEstado(EstadoPedido estado) throws ValidacionException {
-        this.estado = Validador.validarSeleccion(estado, "estado");
+    public void setEstado(String estado) {
+        this.estado = Validador.validarOpcion(estado, CatalogoCafe.ESTADOS, "estado");
     }
 
     public Cliente getCliente() {
         return cliente;
     }
 
-    public void setCliente(Cliente cliente) throws ValidacionException {
+    public void setCliente(Cliente cliente) {
         this.cliente = Validador.validarSeleccion(cliente, "cliente");
     }
 

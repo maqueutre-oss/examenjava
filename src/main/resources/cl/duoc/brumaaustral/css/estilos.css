@@ -148,3 +148,81 @@
     -fx-text-fill: #f3e5d0;
     -fx-font-weight: bold;
 }
+
+/* =====================================================================
+   I2 - Estado visible en la tabla: un estilo distinto por estado
+   ===================================================================== */
+.table-row-cell.estado-recibido {
+    -fx-background-color: #fff3d6;
+    -fx-border-color: transparent transparent transparent #e0a526;
+    -fx-border-width: 0 0 0 5;
+}
+
+.table-row-cell.estado-en-preparacion {
+    -fx-background-color: #ffe2c7;
+    -fx-border-color: transparent transparent transparent #d9772b;
+    -fx-border-width: 0 0 0 5;
+}
+
+.table-row-cell.estado-listo {
+    -fx-background-color: #ddefd9;
+    -fx-border-color: transparent transparent transparent #4c9a4a;
+    -fx-border-width: 0 0 0 5;
+}
+
+.table-row-cell.estado-entregado {
+    -fx-background-color: #e6e2de;
+    -fx-border-color: transparent transparent transparent #8a817a;
+    -fx-border-width: 0 0 0 5;
+}
+
+.table-row-cell.estado-entregado .table-cell {
+    -fx-text-fill: #6f6760;
+    -fx-font-style: italic;
+}
+
+.table-row-cell.estado-listo .table-cell {
+    -fx-font-weight: bold;
+}
+
+.table-view .table-row-cell:selected {
+    -fx-background-color: #6d4c41;
+}
+
+.table-view .table-row-cell:selected .table-cell {
+    -fx-text-fill: white;
+}
+
+/* Leyenda de estados bajo la tabla */
+.chip-recibido,
+.chip-en-preparacion,
+.chip-listo,
+.chip-entregado {
+    -fx-padding: 3 10 3 10;
+    -fx-background-radius: 10;
+    -fx-font-size: 11px;
+}
+
+.chip-recibido {
+    -fx-background-color: #fff3d6;
+    -fx-border-color: #e0a526;
+    -fx-border-radius: 10;
+}
+
+.chip-en-preparacion {
+    -fx-background-color: #ffe2c7;
+    -fx-border-color: #d9772b;
+    -fx-border-radius: 10;
+}
+
+.chip-listo {
+    -fx-background-color: #ddefd9;
+    -fx-border-color: #4c9a4a;
+    -fx-border-radius: 10;
+}
+
+.chip-entregado {
+    -fx-background-color: #e6e2de;
+    -fx-border-color: #8a817a;
+    -fx-border-radius: 10;
+}

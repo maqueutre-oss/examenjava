@@ -6,16 +6,11 @@ import javafx.scene.control.ButtonType;
 import java.net.URL;
 import java.util.Optional;
 
-/**
- * Cuadros de diálogo reutilizados por todos los controladores.
- * Aplican la misma hoja de estilos de la aplicación.
- */
 public final class Alertas {
 
     private static final String HOJA_ESTILOS = "/cl/duoc/brumaaustral/css/estilos.css";
 
     private Alertas() {
-        // Clase utilitaria: no se instancia
     }
 
     public static void informacion(String titulo, String mensaje) {
@@ -30,7 +25,6 @@ public final class Alertas {
         mostrar(Alert.AlertType.ERROR, titulo, mensaje);
     }
 
-    /** Pide confirmación al usuario. Devuelve true solo si presiona Aceptar. */
     public static boolean confirmar(String titulo, String mensaje) {
         Alert alerta = crear(Alert.AlertType.CONFIRMATION, titulo, mensaje);
         Optional<ButtonType> respuesta = alerta.showAndWait();

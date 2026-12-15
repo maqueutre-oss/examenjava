@@ -2,11 +2,8 @@ package cl.duoc.brumaaustral.repository;
 
 import cl.duoc.brumaaustral.dao.ClienteDAO;
 import cl.duoc.brumaaustral.dao.PedidoDAO;
-import cl.duoc.brumaaustral.exception.LimitePedidosException;
-import cl.duoc.brumaaustral.exception.PersistenciaException;
-import cl.duoc.brumaaustral.exception.ValidacionException;
+import cl.duoc.brumaaustral.model.CatalogoCafe;
 import cl.duoc.brumaaustral.model.Cliente;
-import cl.duoc.brumaaustral.model.EstadoPedido;
 import cl.duoc.brumaaustral.model.Pedido;
 
 import java.util.ArrayList;
@@ -17,21 +14,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/**
- * Repository: centraliza las operaciones sobre pedidos y clientes.
- * Trabaja solo con las interfaces DAO (no conoce MySQL) y mantiene las
- * colecciones en memoria sincronizadas con la base de datos.
- * Los controladores solo interactúan con esta clase.
- */
 public class PedidoRepository {
 
-    /** Regla R2: máximo de pedidos que puede tener un mismo cliente. */
     public static final int LIMITE_PEDIDOS_POR_CLIENTE = 5;
 
     private final PedidoDAO pedidoDAO;
     private final ClienteDAO clienteDAO;
 
-    /** LinkedHashMap: búsqueda rápida por código (único) manteniendo el orden de carga. */
     private final Map<String, Pedido> pedidos = new LinkedHashMap<>();
     private final List<Cliente> clientes = new ArrayList<>();
 
@@ -40,8 +29,7 @@ public class PedidoRepository {
         this.clienteDAO = clienteDAO;
     }
 
-    /** Carga clientes y pedidos desde la base de datos y los vincula entre sí. */
-    public void cargarDatos() throws PersistenciaException {
+    public void cargarDatos() {
         List<Cliente> clientesBD = clienteDAO.listarTodos();
         List<Pedido> pedidosBD = pedidoDAO.listarTodos();
 
@@ -60,19 +48,11 @@ public class PedidoRepository {
                 clientes.add(cliente);
                 clientesPorId.put(cliente.getId(), cliente);
             }
-            try {
-                pedido.setCliente(cliente);
-            } catch (ValidacionException e) {
-                throw new PersistenciaException("No se pudo asociar el pedido " + pedido.getCodigo() + " a su cliente.", e);
-            }
+            pedido.setCliente(cliente);
             cliente.agregarPedido(pedido);
             pedidos.put(pedido.getCodigo(), pedido);
         }
     }
-
-    // ------------------------------------------------------------------
-    // Pedidos
-    // ------------------------------------------------------------------
 
     public List<Pedido> listarPedidos() {
         return new ArrayList<>(pedidos.values());
@@ -82,18 +62,18 @@ public class PedidoRepository {
         return Optional.ofNullable(pedidos.get(codigo.trim().toUpperCase()));
     }
 
-    public boolean existeCodigo(String codigo) throws PersistenciaException {
+    public boolean existeCodigo(String codigo) {
         String normalizado = codigo.trim().toUpperCase();
         return pedidos.containsKey(normalizado) || pedidoDAO.existeCodigo(normalizado);
     }
 
-    public void registrarPedido(Pedido pedido) throws ValidacionException, PersistenciaException {
+    public void registrarPedido(Pedido pedido) {
         if (existeCodigo(pedido.getCodigo())) {
-            throw new ValidacionException("El código " + pedido.getCodigo()
-                    + " ya está registrado. Ingrese un código distinto.");
+            throw new IllegalArgumentException("El codigo " + pedido.getCodigo()
+                    + " ya esta registrado. Ingrese un codigo distinto.");
         }
-        if (pedido.getEstado() != EstadoPedido.RECIBIDO) {
-            throw new ValidacionException("Todo pedido nuevo debe registrarse en estado " + EstadoPedido.RECIBIDO + ".");
+        if (!CatalogoCafe.ESTADO_RECIBIDO.equalsIgnoreCase(pedido.getEstado())) {
+            throw new IllegalArgumentException("Todo pedido nuevo debe registrarse en estado " + CatalogoCafe.ESTADO_RECIBIDO + ".");
         }
         validarLimitePorCliente(pedido.getCliente());
 
@@ -102,14 +82,10 @@ public class PedidoRepository {
         pedido.getCliente().agregarPedido(pedido);
     }
 
-    /**
-     * Reemplaza un pedido existente por su versión editada (mismo código).
-     * Si se cambió el cliente, se valida el límite R2 para el nuevo cliente.
-     */
-    public void actualizarPedido(Pedido actualizado) throws ValidacionException, PersistenciaException {
+    public void actualizarPedido(Pedido actualizado) {
         Pedido anterior = pedidos.get(actualizado.getCodigo());
         if (anterior == null) {
-            throw new ValidacionException("El pedido " + actualizado.getCodigo() + " no existe.");
+            throw new IllegalArgumentException("El pedido " + actualizado.getCodigo() + " no existe.");
         }
         boolean cambioDeCliente = !anterior.getCliente().equals(actualizado.getCliente());
         if (cambioDeCliente) {
@@ -122,20 +98,21 @@ public class PedidoRepository {
         pedidos.put(actualizado.getCodigo(), actualizado);
     }
 
-    public void eliminarPedido(Pedido pedido) throws PersistenciaException {
+    public void eliminarPedido(Pedido pedido) {
         pedidoDAO.eliminar(pedido.getCodigo());
         pedidos.remove(pedido.getCodigo());
         pedido.getCliente().quitarPedido(pedido);
     }
 
-    /** Regla R2: rechaza el registro si el cliente ya alcanzó el máximo de pedidos. */
-    private void validarLimitePorCliente(Cliente cliente) throws LimitePedidosException {
+    private void validarLimitePorCliente(Cliente cliente) {
         if (cliente.getCantidadPedidos() >= LIMITE_PEDIDOS_POR_CLIENTE) {
-            throw new LimitePedidosException(cliente.getNombreCompleto(), LIMITE_PEDIDOS_POR_CLIENTE);
+            throw new IllegalArgumentException("El cliente " + cliente.getNombreCompleto()
+                    + " ya tiene " + LIMITE_PEDIDOS_POR_CLIENTE
+                    + " pedidos registrados, que es el maximo permitido por cliente. "
+                    + "No se puede asociar otro pedido a este cliente.");
         }
     }
 
-    /** Propone el siguiente código libre (CAF-1001, CAF-1002, ...). */
     public String sugerirCodigo() {
         int mayor = 1000;
         for (String codigo : pedidos.keySet()) {
@@ -151,7 +128,6 @@ public class PedidoRepository {
         return pedidos.size();
     }
 
-    /** Suma polimórfica: cada pedido calcula su precio con la regla de su tipo. */
     public int calcularTotalPedidos() {
         int total = 0;
         for (Pedido pedido : pedidos.values()) {
@@ -160,20 +136,16 @@ public class PedidoRepository {
         return total;
     }
 
-    // ------------------------------------------------------------------
-    // Clientes
-    // ------------------------------------------------------------------
-
     public List<Cliente> listarClientes() {
         List<Cliente> copia = new ArrayList<>(clientes);
         copia.sort(Comparator.comparing(Cliente::getNombreCompleto, String.CASE_INSENSITIVE_ORDER));
         return copia;
     }
 
-    public Cliente registrarCliente(Cliente cliente) throws ValidacionException, PersistenciaException {
+    public Cliente registrarCliente(Cliente cliente) {
         boolean existeEnMemoria = clientes.stream().anyMatch(c -> c.getRut().equals(cliente.getRut()));
         if (existeEnMemoria || clienteDAO.buscarPorRut(cliente.getRut()).isPresent()) {
-            throw new ValidacionException("Ya existe un cliente registrado con el RUT " + cliente.getRut() + ".");
+            throw new IllegalArgumentException("Ya existe un cliente registrado con el RUT " + cliente.getRut() + ".");
         }
         clienteDAO.insertar(cliente);
         clientes.add(cliente);

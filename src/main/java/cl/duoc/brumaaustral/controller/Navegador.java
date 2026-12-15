@@ -10,18 +10,11 @@ import javafx.stage.Window;
 import java.io.IOException;
 import java.util.function.Consumer;
 
-/**
- * Abre vistas secundarias como ventanas modales.
- * Antes de mostrar la ventana entrega los datos al controlador de la vista
- * (por medio del "configurador") y, al cerrarse, devuelve ese controlador
- * para que la vista que la abrió lea el resultado.
- */
 public final class Navegador {
 
     private static final String CARPETA_VISTAS = "/cl/duoc/brumaaustral/view/";
 
     private Navegador() {
-        // Clase utilitaria: no se instancia
     }
 
     public static <T> T abrirModal(String archivoFxml, String titulo, Window propietario, Consumer<T> configurador)
