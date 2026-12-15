@@ -1,0 +1,27 @@
+# Compilacion de Maven
+target/
+out/
+build/
+*.class
+
+# IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# NetBeans / VS Code / Eclipse
+nbproject/private/
+nbactions.xml
+.vscode/
+.settings/
+.project
+.classpath
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Registros
+*.log
