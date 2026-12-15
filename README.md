@@ -31,5 +31,5 @@ Java 17+, JavaFX 21, Maven, MySQL 8.
 
 ## Integrantes
 
-- Integrante 1:johan sanhueza
-- Integrante 2: Matias Queutre
+- Integrante 1: Johan Sanhueza
+- Integrante 2: Matías Queutre
