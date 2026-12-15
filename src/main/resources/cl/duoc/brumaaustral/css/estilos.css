@@ -1,0 +1,150 @@
+/* =====================================================================
+   Bruma Austral - Hoja de estilos de la aplicación (RF7)
+   Paleta inspirada en el café: marrones, crema y tonos tostados.
+   ===================================================================== */
+
+.root {
+    -fx-font-family: "Segoe UI", "Helvetica", sans-serif;
+    -fx-font-size: 13px;
+    -fx-accent: #8d6e63;
+    -fx-focus-color: #8d6e63;
+    -fx-faint-focus-color: rgba(141, 110, 99, 0.15);
+}
+
+.raiz,
+.formulario {
+    -fx-background-color: #f6efe6;
+}
+
+/* ---------- Encabezado y pie ---------- */
+.encabezado {
+    -fx-background-color: linear-gradient(to right, #3e2723, #5d4037);
+    -fx-padding: 14 20 14 20;
+}
+
+.titulo {
+    -fx-text-fill: #f3e5d0;
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+}
+
+.subtitulo {
+    -fx-text-fill: #d7c2a8;
+    -fx-font-size: 13px;
+}
+
+.pie {
+    -fx-background-color: #4e342e;
+    -fx-padding: 8 20 8 20;
+}
+
+.pie .label {
+    -fx-text-fill: #f3e5d0;
+}
+
+/* ---------- Textos ---------- */
+.titulo-formulario {
+    -fx-text-fill: #3e2723;
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+}
+
+.etiqueta-campo {
+    -fx-text-fill: #4e342e;
+    -fx-font-weight: bold;
+}
+
+.ayuda {
+    -fx-text-fill: #8d6e63;
+    -fx-font-size: 11px;
+    -fx-font-style: italic;
+}
+
+.detalle {
+    -fx-background-color: #fffaf3;
+    -fx-border-color: #d7c2a8;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-padding: 8 12 8 12;
+    -fx-text-fill: #4e342e;
+}
+
+/* ---------- Botones ---------- */
+.button {
+    -fx-background-radius: 6;
+    -fx-cursor: hand;
+    -fx-padding: 6 14 6 14;
+}
+
+.boton-primario {
+    -fx-background-color: #6d4c41;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+
+.boton-primario:hover {
+    -fx-background-color: #5d4037;
+}
+
+.boton-secundario {
+    -fx-background-color: #d7c2a8;
+    -fx-text-fill: #3e2723;
+}
+
+.boton-secundario:hover {
+    -fx-background-color: #c9b08f;
+}
+
+.boton-peligro {
+    -fx-background-color: #a1442f;
+    -fx-text-fill: white;
+}
+
+.boton-peligro:hover {
+    -fx-background-color: #87361f;
+}
+
+/* ---------- Campos ---------- */
+.text-field,
+.combo-box {
+    -fx-background-radius: 5;
+    -fx-border-radius: 5;
+    -fx-border-color: #c9b08f;
+    -fx-background-color: white;
+}
+
+.text-field:disabled,
+.combo-box:disabled {
+    -fx-opacity: 0.55;
+}
+
+.titled-pane > .title {
+    -fx-background-color: #e8d9c5;
+    -fx-text-fill: #3e2723;
+    -fx-font-weight: bold;
+}
+
+.titled-pane > .content {
+    -fx-background-color: #fffaf3;
+    -fx-border-color: #e8d9c5;
+}
+
+.titled-pane:disabled {
+    -fx-opacity: 0.5;
+}
+
+/* ---------- Tabla ---------- */
+.table-view {
+    -fx-background-color: white;
+    -fx-border-color: #d7c2a8;
+}
+
+.table-view .column-header,
+.table-view .column-header-background {
+    -fx-background-color: #5d4037;
+}
+
+.table-view .column-header .label {
+    -fx-text-fill: #f3e5d0;
+    -fx-font-weight: bold;
+}

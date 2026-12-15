@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.TitledPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="cl.duoc.brumaaustral.controller.PedidoFormController"
+      styleClass="formulario" stylesheets="@../css/estilos.css" spacing="10" prefWidth="560">
+    <padding>
+        <Insets top="16" right="18" bottom="16" left="18"/>
+    </padding>
+
+    <Label fx:id="lblTitulo" text="Registrar nuevo pedido" styleClass="titulo-formulario"/>
+
+    <TitledPane text="Datos del pedido" collapsible="false">
+        <GridPane hgap="10" vgap="8">
+            <columnConstraints>
+                <ColumnConstraints minWidth="140"/>
+                <ColumnConstraints hgrow="ALWAYS" minWidth="300"/>
+            </columnConstraints>
+
+            <Label text="Código:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+            <TextField fx:id="txtCodigo" promptText="CAF-1001" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+            <Label text="Variedad:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+            <TextField fx:id="txtVariedad" promptText="Entre 3 y 60 caracteres" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+            <Label text="Origen:" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+            <ComboBox fx:id="cmbOrigen" promptText="Seleccione" maxWidth="Infinity" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+
+            <Label text="Intensidad (1 a 10):" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+            <TextField fx:id="txtIntensidad" promptText="Ej: 7" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+
+            <Label text="Estado:" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+            <ComboBox fx:id="cmbEstado" maxWidth="Infinity" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+
+            <Label text="Cliente:" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
+            <HBox spacing="8" GridPane.rowIndex="5" GridPane.columnIndex="1">
+                <ComboBox fx:id="cmbCliente" promptText="Seleccione un cliente" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                <Button text="Nuevo cliente" onAction="#onNuevoCliente" styleClass="boton-secundario"/>
+            </HBox>
+
+            <Label fx:id="lblInfoCliente" styleClass="ayuda" wrapText="true" GridPane.rowIndex="6" GridPane.columnIndex="1"/>
+
+            <Label text="Tipo de pedido:" GridPane.rowIndex="7" GridPane.columnIndex="0"/>
+            <ComboBox fx:id="cmbTipo" promptText="Seleccione el tipo" maxWidth="Infinity" GridPane.rowIndex="7" GridPane.columnIndex="1"/>
+        </GridPane>
+    </TitledPane>
+
+    <TitledPane fx:id="panelGrano" text="Café en grano" collapsible="false">
+        <GridPane hgap="10" vgap="8">
+            <columnConstraints>
+                <ColumnConstraints minWidth="140"/>
+                <ColumnConstraints hgrow="ALWAYS" minWidth="300"/>
+            </columnConstraints>
+            <Label text="Peso (250 a 5000 g):" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+            <TextField fx:id="txtPeso" promptText="Ej: 500" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+            <Label text="Nivel de tueste:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+            <ComboBox fx:id="cmbTueste" promptText="Seleccione" maxWidth="Infinity" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+        </GridPane>
+    </TitledPane>
+
+    <TitledPane fx:id="panelMolido" text="Café molido" collapsible="false">
+        <GridPane hgap="10" vgap="8">
+            <columnConstraints>
+                <ColumnConstraints minWidth="140"/>
+                <ColumnConstraints hgrow="ALWAYS" minWidth="300"/>
+            </columnConstraints>
+            <Label text="Bolsas de 250 g (1 a 20):" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+            <TextField fx:id="txtBolsas" promptText="Ej: 2" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+            <Label text="Tipo de molienda:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+            <ComboBox fx:id="cmbMolienda" promptText="Seleccione" maxWidth="Infinity" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+        </GridPane>
+    </TitledPane>
+
+    <TitledPane fx:id="panelCapsulas" text="Cápsulas" collapsible="false">
+        <GridPane hgap="10" vgap="8">
+            <columnConstraints>
+                <ColumnConstraints minWidth="140"/>
+                <ColumnConstraints hgrow="ALWAYS" minWidth="300"/>
+            </columnConstraints>
+            <Label text="Cajas de 10 (1 a 15):" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+            <TextField fx:id="txtCajas" promptText="Ej: 3" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+            <Label text="Compatibilidad:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+            <ComboBox fx:id="cmbCompatibilidad" promptText="Seleccione" maxWidth="Infinity" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+        </GridPane>
+    </TitledPane>
+
+    <HBox spacing="10" alignment="CENTER_RIGHT">
+        <Button text="Cancelar" onAction="#onCancelar" cancelButton="true" styleClass="boton-secundario"/>
+        <Button text="Guardar" onAction="#onGuardar" defaultButton="true" styleClass="boton-primario"/>
+    </HBox>
+</VBox>
