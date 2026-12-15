@@ -1,11 +1,17 @@
 package cl.duoc.brumaaustral.controller;
 
+import cl.duoc.brumaaustral.exception.PersistenciaException;
+import cl.duoc.brumaaustral.exception.ValidacionException;
 import cl.duoc.brumaaustral.model.Cliente;
 import cl.duoc.brumaaustral.repository.PedidoRepository;
 import javafx.fxml.FXML;
 import javafx.scene.control.TextField;
 import javafx.stage.Stage;
 
+/**
+ * Controlador del formulario para registrar un cliente nuevo
+ * en el mismo momento en que se registra un pedido (RF1).
+ */
 public class ClienteFormController {
 
     @FXML
@@ -20,6 +26,7 @@ public class ClienteFormController {
     private PedidoRepository repositorio;
     private Cliente clienteRegistrado;
 
+    /** Datos que entrega el controlador que abre esta vista. */
     public void configurar(PedidoRepository repositorio) {
         this.repositorio = repositorio;
     }
@@ -31,9 +38,9 @@ public class ClienteFormController {
             repositorio.registrarCliente(cliente);
             clienteRegistrado = cliente;
             cerrar();
-        } catch (IllegalArgumentException e) {
+        } catch (ValidacionException e) {
             Alertas.advertencia("Revise los datos del cliente", e.getMessage());
-        } catch (IllegalStateException e) {
+        } catch (PersistenciaException e) {
             Alertas.error("Error de base de datos", e.getMessage());
         }
     }
@@ -43,6 +50,7 @@ public class ClienteFormController {
         cerrar();
     }
 
+    /** Cliente creado en este formulario, o null si se canceló. */
     public Cliente getClienteRegistrado() {
         return clienteRegistrado;
     }

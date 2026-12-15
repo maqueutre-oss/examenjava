@@ -1,7 +1,12 @@
 package cl.duoc.brumaaustral.model;
 
+import cl.duoc.brumaaustral.exception.ValidacionException;
 import cl.duoc.brumaaustral.util.Validador;
 
+/**
+ * Pedido de cápsulas. Datos propios: cantidad de cajas de 10 unidades y compatibilidad.
+ * Precio: $6.200 por caja + $1.800 por caja si es Compostable Pro o $900 por caja si es Dolce Gusto.
+ */
 public class Capsulas extends Pedido {
 
     public static final int CAJAS_MIN = 1;
@@ -11,17 +16,17 @@ public class Capsulas extends Pedido {
     public static final int RECARGO_DOLCE_GUSTO = 900;
 
     private int cantidadCajas;
-    private String compatibilidad;
+    private Compatibilidad compatibilidad;
 
-    public Capsulas(String codigo, String variedad, String origen, int intensidad, Cliente cliente,
-                    int cantidadCajas, String compatibilidad) {
+    public Capsulas(String codigo, String variedad, Origen origen, int intensidad, Cliente cliente,
+                    int cantidadCajas, Compatibilidad compatibilidad) throws ValidacionException {
         super(codigo, variedad, origen, intensidad, cliente);
         setCantidadCajas(cantidadCajas);
         setCompatibilidad(compatibilidad);
     }
 
-    public Capsulas(String codigo, String variedad, String origen, int intensidad, String estado,
-                    Cliente cliente, int cantidadCajas, String compatibilidad) {
+    public Capsulas(String codigo, String variedad, Origen origen, int intensidad, EstadoPedido estado,
+                    Cliente cliente, int cantidadCajas, Compatibilidad compatibilidad) throws ValidacionException {
         super(codigo, variedad, origen, intensidad, estado, cliente);
         setCantidadCajas(cantidadCajas);
         setCompatibilidad(compatibilidad);
@@ -29,15 +34,15 @@ public class Capsulas extends Pedido {
 
     @Override
     public int calcularPrecioTotal() {
-        int recargoPorCaja = 0;
-        if (CatalogoCafe.COMPAT_COMPOSTABLE_PRO.equalsIgnoreCase(compatibilidad)) {
-            recargoPorCaja = RECARGO_COMPOSTABLE_PRO;
-        } else if (CatalogoCafe.COMPAT_DOLCE_GUSTO.equalsIgnoreCase(compatibilidad)) {
-            recargoPorCaja = RECARGO_DOLCE_GUSTO;
-        }
+        int recargoPorCaja = switch (compatibilidad) {
+            case COMPOSTABLE_PRO -> RECARGO_COMPOSTABLE_PRO;
+            case DOLCE_GUSTO -> RECARGO_DOLCE_GUSTO;
+            case NESPRESSO -> 0;
+        };
         return cantidadCajas * (PRECIO_POR_CAJA + recargoPorCaja);
     }
 
+    /** 5 minutos base + 2 por caja (las cápsulas ya vienen selladas, solo se arman las cajas). */
     @Override
     public int calcularMinutosPreparacion() {
         return 5 + cantidadCajas * 2;
@@ -45,13 +50,13 @@ public class Capsulas extends Pedido {
 
     @Override
     public String generarEtiqueta() {
-        return encabezadoEtiqueta() + String.format(" | %d caja(s) x 10 capsulas | Compatible con %s",
+        return encabezadoEtiqueta() + String.format(" | %d caja(s) x 10 cápsulas | Compatible con %s",
                 cantidadCajas, compatibilidad);
     }
 
     @Override
-    public String getTipo() {
-        return CatalogoCafe.TIPO_CAPSULAS;
+    public TipoPedido getTipo() {
+        return TipoPedido.CAPSULAS;
     }
 
     @Override
@@ -63,15 +68,15 @@ public class Capsulas extends Pedido {
         return cantidadCajas;
     }
 
-    public void setCantidadCajas(int cantidadCajas) {
+    public void setCantidadCajas(int cantidadCajas) throws ValidacionException {
         this.cantidadCajas = Validador.validarRango(cantidadCajas, CAJAS_MIN, CAJAS_MAX, "cantidad de cajas");
     }
 
-    public String getCompatibilidad() {
+    public Compatibilidad getCompatibilidad() {
         return compatibilidad;
     }
 
-    public void setCompatibilidad(String compatibilidad) {
-        this.compatibilidad = Validador.validarOpcion(compatibilidad, CatalogoCafe.COMPATIBILIDADES, "compatibilidad");
+    public void setCompatibilidad(Compatibilidad compatibilidad) throws ValidacionException {
+        this.compatibilidad = Validador.validarSeleccion(compatibilidad, "compatibilidad");
     }
 }

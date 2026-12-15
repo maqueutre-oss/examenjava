@@ -1,5 +1,7 @@
 package cl.duoc.brumaaustral.dao;
 
+import cl.duoc.brumaaustral.exception.PersistenciaException;
+import cl.duoc.brumaaustral.exception.ValidacionException;
 import cl.duoc.brumaaustral.model.Cliente;
 
 import java.sql.Connection;
@@ -11,6 +13,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Implementación concreta del DAO de clientes con MySQL.
+ * Todas las sentencias son parametrizadas (PreparedStatement).
+ */
 public class ClienteDAOMySQL implements ClienteDAO {
 
     private static final String SQL_LISTAR =
@@ -21,7 +27,7 @@ public class ClienteDAOMySQL implements ClienteDAO {
             "INSERT INTO cliente (rut, nombre_completo, telefono, correo) VALUES (?, ?, ?, ?)";
 
     @Override
-    public List<Cliente> listarTodos() {
+    public List<Cliente> listarTodos() throws PersistenciaException {
         List<Cliente> clientes = new ArrayList<>();
         try (Connection conexion = ConexionBD.obtenerConexion();
              PreparedStatement sentencia = conexion.prepareStatement(SQL_LISTAR);
@@ -30,15 +36,15 @@ public class ClienteDAOMySQL implements ClienteDAO {
                 clientes.add(mapearCliente(resultado));
             }
         } catch (SQLException e) {
-            throw new IllegalStateException("No se pudieron listar los clientes: " + e.getMessage(), e);
-        } catch (IllegalArgumentException e) {
-            throw new IllegalStateException("Hay un cliente con datos invalidos en la base de datos: " + e.getMessage(), e);
+            throw new PersistenciaException("No se pudieron listar los clientes: " + e.getMessage(), e);
+        } catch (ValidacionException e) {
+            throw new PersistenciaException("Hay un cliente con datos inválidos en la base de datos: " + e.getMessage(), e);
         }
         return clientes;
     }
 
     @Override
-    public Optional<Cliente> buscarPorRut(String rut) {
+    public Optional<Cliente> buscarPorRut(String rut) throws PersistenciaException {
         try (Connection conexion = ConexionBD.obtenerConexion();
              PreparedStatement sentencia = conexion.prepareStatement(SQL_BUSCAR_POR_RUT)) {
             sentencia.setString(1, rut);
@@ -49,14 +55,14 @@ public class ClienteDAOMySQL implements ClienteDAO {
                 return Optional.empty();
             }
         } catch (SQLException e) {
-            throw new IllegalStateException("No se pudo buscar el cliente " + rut + ": " + e.getMessage(), e);
-        } catch (IllegalArgumentException e) {
-            throw new IllegalStateException("El cliente " + rut + " tiene datos invalidos: " + e.getMessage(), e);
+            throw new PersistenciaException("No se pudo buscar el cliente " + rut + ": " + e.getMessage(), e);
+        } catch (ValidacionException e) {
+            throw new PersistenciaException("El cliente " + rut + " tiene datos inválidos: " + e.getMessage(), e);
         }
     }
 
     @Override
-    public void insertar(Cliente cliente) {
+    public void insertar(Cliente cliente) throws PersistenciaException {
         try (Connection conexion = ConexionBD.obtenerConexion();
              PreparedStatement sentencia = conexion.prepareStatement(SQL_INSERTAR, Statement.RETURN_GENERATED_KEYS)) {
             sentencia.setString(1, cliente.getRut());
@@ -66,7 +72,7 @@ public class ClienteDAOMySQL implements ClienteDAO {
 
             int filas = sentencia.executeUpdate();
             if (filas != 1) {
-                throw new IllegalStateException("No se registro el cliente (filas afectadas: " + filas + ").");
+                throw new PersistenciaException("No se registró el cliente (filas afectadas: " + filas + ").");
             }
             try (ResultSet claves = sentencia.getGeneratedKeys()) {
                 if (claves.next()) {
@@ -74,11 +80,12 @@ public class ClienteDAOMySQL implements ClienteDAO {
                 }
             }
         } catch (SQLException e) {
-            throw new IllegalStateException("No se pudo registrar el cliente " + cliente.getRut() + ": " + e.getMessage(), e);
+            throw new PersistenciaException("No se pudo registrar el cliente " + cliente.getRut() + ": " + e.getMessage(), e);
         }
     }
 
-    private Cliente mapearCliente(ResultSet resultado) throws SQLException {
+    /** Convierte la fila actual del ResultSet en un objeto Cliente. */
+    private Cliente mapearCliente(ResultSet resultado) throws SQLException, ValidacionException {
         return new Cliente(
                 resultado.getInt("id_cliente"),
                 resultado.getString("rut"),

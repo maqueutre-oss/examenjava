@@ -1,11 +1,19 @@
 package cl.duoc.brumaaustral.controller;
 
+import cl.duoc.brumaaustral.exception.LimitePedidosException;
+import cl.duoc.brumaaustral.exception.PersistenciaException;
+import cl.duoc.brumaaustral.exception.ValidacionException;
 import cl.duoc.brumaaustral.model.CafeGrano;
 import cl.duoc.brumaaustral.model.CafeMolido;
 import cl.duoc.brumaaustral.model.Capsulas;
-import cl.duoc.brumaaustral.model.CatalogoCafe;
 import cl.duoc.brumaaustral.model.Cliente;
+import cl.duoc.brumaaustral.model.Compatibilidad;
+import cl.duoc.brumaaustral.model.EstadoPedido;
+import cl.duoc.brumaaustral.model.NivelTueste;
+import cl.duoc.brumaaustral.model.Origen;
 import cl.duoc.brumaaustral.model.Pedido;
+import cl.duoc.brumaaustral.model.TipoMolienda;
+import cl.duoc.brumaaustral.model.TipoPedido;
 import cl.duoc.brumaaustral.repository.PedidoRepository;
 import cl.duoc.brumaaustral.util.Validador;
 import javafx.fxml.FXML;
@@ -17,6 +25,10 @@ import javafx.stage.Stage;
 
 import java.io.IOException;
 
+/**
+ * Controlador del formulario de pedido (vista secundaria).
+ * Se usa tanto para registrar (RF1) como para editar (RF4).
+ */
 public class PedidoFormController {
 
     @FXML
@@ -24,61 +36,69 @@ public class PedidoFormController {
     @FXML
     private Label lblInfoCliente;
 
+    // Datos comunes
     @FXML
     private TextField txtCodigo;
     @FXML
     private TextField txtVariedad;
     @FXML
-    private ComboBox<String> cmbOrigen;
+    private ComboBox<Origen> cmbOrigen;
     @FXML
     private TextField txtIntensidad;
     @FXML
-    private ComboBox<String> cmbEstado;
+    private ComboBox<EstadoPedido> cmbEstado;
     @FXML
     private ComboBox<Cliente> cmbCliente;
     @FXML
-    private ComboBox<String> cmbTipo;
+    private ComboBox<TipoPedido> cmbTipo;
 
+    // Datos propios de cada tipo
     @FXML
     private TitledPane panelGrano;
     @FXML
     private TextField txtPeso;
     @FXML
-    private ComboBox<String> cmbTueste;
+    private ComboBox<NivelTueste> cmbTueste;
 
     @FXML
     private TitledPane panelMolido;
     @FXML
     private TextField txtBolsas;
     @FXML
-    private ComboBox<String> cmbMolienda;
+    private ComboBox<TipoMolienda> cmbMolienda;
 
     @FXML
     private TitledPane panelCapsulas;
     @FXML
     private TextField txtCajas;
     @FXML
-    private ComboBox<String> cmbCompatibilidad;
+    private ComboBox<Compatibilidad> cmbCompatibilidad;
 
     private PedidoRepository repositorio;
     private Pedido pedidoOriginal;
     private Pedido pedidoGuardado;
 
+    /** Estado inicial de la vista: carga las listas cerradas y deshabilita los datos por tipo. */
     @FXML
     private void initialize() {
-        cmbOrigen.getItems().setAll(CatalogoCafe.ORIGENES);
-        cmbEstado.getItems().setAll(CatalogoCafe.ESTADOS);
-        cmbTipo.getItems().setAll(CatalogoCafe.TIPOS_PEDIDO);
-        cmbTueste.getItems().setAll(CatalogoCafe.NIVELES_TUESTE);
-        cmbMolienda.getItems().setAll(CatalogoCafe.TIPOS_MOLIENDA);
-        cmbCompatibilidad.getItems().setAll(CatalogoCafe.COMPATIBILIDADES);
+        cmbOrigen.getItems().setAll(Origen.values());
+        cmbEstado.getItems().setAll(EstadoPedido.values());
+        cmbTipo.getItems().setAll(TipoPedido.values());
+        cmbTueste.getItems().setAll(NivelTueste.values());
+        cmbMolienda.getItems().setAll(TipoMolienda.values());
+        cmbCompatibilidad.getItems().setAll(Compatibilidad.values());
 
+        // RF6: al elegir el tipo, solo quedan habilitados sus datos propios
         cmbTipo.valueProperty().addListener((obs, anterior, nuevo) -> habilitarCamposDeTipo(nuevo));
         cmbCliente.valueProperty().addListener((obs, anterior, nuevo) -> mostrarInfoCliente(nuevo));
         habilitarCamposDeTipo(null);
         mostrarInfoCliente(null);
     }
 
+    /**
+     * Recibe los datos desde la vista principal.
+     * @param pedido null para registrar uno nuevo, o el pedido a editar.
+     */
     public void configurar(PedidoRepository repositorio, Pedido pedido) {
         this.repositorio = repositorio;
         this.pedidoOriginal = pedido;
@@ -87,7 +107,7 @@ public class PedidoFormController {
         if (pedido == null) {
             lblTitulo.setText("Registrar nuevo pedido");
             txtCodigo.setText(repositorio.sugerirCodigo());
-            cmbEstado.setValue(CatalogoCafe.ESTADO_RECIBIDO);
+            cmbEstado.setValue(EstadoPedido.RECIBIDO);
             cmbEstado.setDisable(true);
         } else {
             lblTitulo.setText("Editar pedido " + pedido.getCodigo());
@@ -95,6 +115,7 @@ public class PedidoFormController {
         }
     }
 
+    /** RF4: carga los datos del pedido a editar. El código no es editable. */
     private void cargarPedido(Pedido pedido) {
         txtCodigo.setText(pedido.getCodigo());
         txtCodigo.setEditable(false);
@@ -118,16 +139,16 @@ public class PedidoFormController {
         }
     }
 
-    private void habilitarCamposDeTipo(String tipo) {
-        panelGrano.setDisable(!CatalogoCafe.TIPO_GRANO.equals(tipo));
-        panelMolido.setDisable(!CatalogoCafe.TIPO_MOLIDO.equals(tipo));
-        panelCapsulas.setDisable(!CatalogoCafe.TIPO_CAPSULAS.equals(tipo));
+    private void habilitarCamposDeTipo(TipoPedido tipo) {
+        panelGrano.setDisable(tipo != TipoPedido.GRANO);
+        panelMolido.setDisable(tipo != TipoPedido.MOLIDO);
+        panelCapsulas.setDisable(tipo != TipoPedido.CAPSULAS);
     }
 
     private void mostrarInfoCliente(Cliente cliente) {
         int limite = PedidoRepository.LIMITE_PEDIDOS_POR_CLIENTE;
         if (cliente == null) {
-            lblInfoCliente.setText("Cada cliente puede tener como maximo " + limite + " pedidos.");
+            lblInfoCliente.setText("Cada cliente puede tener como máximo " + limite + " pedidos.");
         } else {
             lblInfoCliente.setText("Este cliente tiene " + cliente.getCantidadPedidos() + " de " + limite + " pedidos permitidos.");
         }
@@ -161,36 +182,38 @@ public class PedidoFormController {
             }
             pedidoGuardado = pedido;
             cerrar();
-        } catch (IllegalArgumentException e) {
+        } catch (LimitePedidosException e) {
+            Alertas.advertencia("Límite de pedidos alcanzado", e.getMessage());
+        } catch (ValidacionException e) {
             Alertas.advertencia("Revise los datos del pedido", e.getMessage());
-        } catch (IllegalStateException e) {
+        } catch (PersistenciaException e) {
             Alertas.error("Error de base de datos", e.getMessage());
         }
     }
 
-    private Pedido construirPedido() {
+    /** Valida los campos del formulario y crea el subtipo de Pedido que corresponde. */
+    private Pedido construirPedido() throws ValidacionException {
         String codigo = txtCodigo.getText();
         String variedad = txtVariedad.getText();
-        String origen = Validador.validarSeleccion(cmbOrigen.getValue(), "origen");
+        Origen origen = Validador.validarSeleccion(cmbOrigen.getValue(), "origen");
         int intensidad = Validador.validarRango(txtIntensidad.getText(),
                 Pedido.INTENSIDAD_MIN, Pedido.INTENSIDAD_MAX, "intensidad");
         Cliente cliente = Validador.validarSeleccion(cmbCliente.getValue(), "cliente");
-        String tipo = Validador.validarSeleccion(cmbTipo.getValue(), "tipo de pedido");
-        String estado = (pedidoOriginal == null)
-                ? CatalogoCafe.ESTADO_RECIBIDO
+        TipoPedido tipo = Validador.validarSeleccion(cmbTipo.getValue(), "tipo de pedido");
+        EstadoPedido estado = (pedidoOriginal == null)
+                ? EstadoPedido.RECIBIDO
                 : Validador.validarSeleccion(cmbEstado.getValue(), "estado");
 
         return switch (tipo) {
-            case CatalogoCafe.TIPO_GRANO -> new CafeGrano(codigo, variedad, origen, intensidad, estado, cliente,
+            case GRANO -> new CafeGrano(codigo, variedad, origen, intensidad, estado, cliente,
                     Validador.validarRango(txtPeso.getText(), CafeGrano.PESO_MIN, CafeGrano.PESO_MAX, "peso en gramos"),
                     Validador.validarSeleccion(cmbTueste.getValue(), "nivel de tueste"));
-            case CatalogoCafe.TIPO_MOLIDO -> new CafeMolido(codigo, variedad, origen, intensidad, estado, cliente,
+            case MOLIDO -> new CafeMolido(codigo, variedad, origen, intensidad, estado, cliente,
                     Validador.validarRango(txtBolsas.getText(), CafeMolido.BOLSAS_MIN, CafeMolido.BOLSAS_MAX, "cantidad de bolsas"),
                     Validador.validarSeleccion(cmbMolienda.getValue(), "tipo de molienda"));
-            case CatalogoCafe.TIPO_CAPSULAS -> new Capsulas(codigo, variedad, origen, intensidad, estado, cliente,
+            case CAPSULAS -> new Capsulas(codigo, variedad, origen, intensidad, estado, cliente,
                     Validador.validarRango(txtCajas.getText(), Capsulas.CAJAS_MIN, Capsulas.CAJAS_MAX, "cantidad de cajas"),
                     Validador.validarSeleccion(cmbCompatibilidad.getValue(), "compatibilidad"));
-            default -> throw new IllegalArgumentException("Tipo de pedido no valido: " + tipo);
         };
     }
 
@@ -199,6 +222,7 @@ public class PedidoFormController {
         cerrar();
     }
 
+    /** Pedido guardado en este formulario, o null si se canceló. */
     public Pedido getPedidoGuardado() {
         return pedidoGuardado;
     }

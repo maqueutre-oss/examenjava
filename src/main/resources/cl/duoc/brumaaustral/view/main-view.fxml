@@ -50,14 +50,6 @@
                 </columns>
             </TableView>
 
-            <HBox spacing="8" alignment="CENTER_LEFT">
-                <Label text="Estados:" styleClass="etiqueta-campo"/>
-                <Label text="Recibido" styleClass="chip-recibido"/>
-                <Label text="En preparación" styleClass="chip-en-preparacion"/>
-                <Label text="Listo" styleClass="chip-listo"/>
-                <Label text="Entregado" styleClass="chip-entregado"/>
-            </HBox>
-
             <Label fx:id="lblDetalle" styleClass="detalle" wrapText="true" maxWidth="Infinity"/>
         </VBox>
     </center>

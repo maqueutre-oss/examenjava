@@ -11,6 +11,11 @@ import javafx.stage.Stage;
 
 import java.io.IOException;
 
+/**
+ * Clase de inicio de la aplicacion JavaFX.
+ * Carga la vista principal y entrega al controlador el Repository,
+ * que a su vez recibe las implementaciones concretas de los DAO.
+ */
 public class BrumaAustralApp extends Application {
 
     @Override
@@ -21,7 +26,7 @@ public class BrumaAustralApp extends Application {
         MainController controlador = loader.getController();
         PedidoRepository repositorio = new PedidoRepository(new PedidoDAOMySQL(), new ClienteDAOMySQL());
 
-        stage.setTitle("Bruma Austral - Gestion de pedidos");
+        stage.setTitle("Bruma Austral - Gestión de pedidos");
         stage.setMinWidth(900);
         stage.setMinHeight(560);
         stage.setScene(escena);
